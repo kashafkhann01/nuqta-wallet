@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Nuqta Wallet</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-mark"><span class="brand-dot"></span> Nuqta Wallet</div>
+
+    <nav>
+      <button class="nav-link active" data-view="overview"><span class="nav-dot"></span> Overview</button>
+      <button class="nav-link" data-view="transactions"><span class="nav-dot"></span> Transactions</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">--</div>
+        <div>
+          <div class="u-name" id="user-name">—</div>
+          <div class="u-role">Customer</div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-block btn-sm" onclick="logout()">Log out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()"><span></span></button>
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <div class="sub">Manage your wallets and money transfers</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- OVERVIEW VIEW -->
+      <div id="view-overview">
+
+        <div class="section-title">
+          <h2>Your wallets</h2>
+        </div>
+        <div class="wallets-row" id="wallets-row">
+          <!-- wallet cards injected here -->
+        </div>
+
+        <div class="action-bar" id="action-bar" style="display:none;">
+          <button class="btn btn-indigo" onclick="openModal('modal-deposit')">↓ Deposit</button>
+          <button class="btn btn-outline" onclick="openModal('modal-withdraw')">↑ Withdraw</button>
+          <button class="btn btn-outline" onclick="openModal('modal-transfer')">⇄ Transfer</button>
+        </div>
+
+        <div class="section-title">
+          <h2>Recent activity</h2>
+          <a href="#" onclick="showView('transactions'); return false;" style="font-size:13px; font-weight:600;">View all →</a>
+        </div>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Reference</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+              </thead>
+              <tbody id="recent-tx-body"></tbody>
+            </table>
+          </div>
+          <div id="recent-tx-empty"></div>
+        </div>
+      </div>
+
+      <!-- TRANSACTIONS VIEW -->
+      <div id="view-transactions" style="display:none;">
+        <div class="section-title">
+          <h2>All transactions</h2>
+        </div>
+
+        <div class="table-card">
+          <div class="filters-bar">
+            <select id="filter-wallet"></select>
+            <select id="filter-type">
+              <option value="">All types</option>
+              <option value="DEPOSIT">Deposit</option>
+              <option value="WITHDRAWAL">Withdrawal</option>
+              <option value="TRANSFER">Transfer</option>
+            </select>
+            <select id="filter-status">
+              <option value="">All statuses</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="FAILED">Failed</option>
+              <option value="PENDING">Pending</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <input type="text" id="filter-reference" placeholder="Search reference...">
+            <button class="btn btn-outline btn-sm" onclick="loadTransactions(1)">Apply</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Reference</th><th>Type</th><th>Amount</th><th>Status</th><th>Description</th><th>Date</th></tr>
+              </thead>
+              <tbody id="all-tx-body"></tbody>
+            </table>
+          </div>
+          <div id="all-tx-empty"></div>
+          <div class="pagination" id="tx-pagination"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Create Wallet -->
+<div class="modal-overlay" id="modal-create-wallet">
+  <div class="modal">
+    <div class="modal-head"><h3>Create a wallet</h3><button class="modal-close" onclick="closeModal('modal-create-wallet')">✕</button></div>
+    <div id="alert-create-wallet"></div>
+    <form id="form-create-wallet">
+      <div class="form-group">
+        <label for="cw-currency">Currency</label>
+        <select id="cw-currency" required>
+          <option value="PKR">PKR — Pakistani Rupee</option>
+          <option value="USD">USD — US Dollar</option>
+        </select>
+        <div class="help-text">You can only have one active wallet per currency.</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create wallet</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Deposit -->
+<div class="modal-overlay" id="modal-deposit">
+  <div class="modal">
+    <div class="modal-head"><h3>Deposit money</h3><button class="modal-close" onclick="closeModal('modal-deposit')">✕</button></div>
+    <div id="alert-deposit"></div>
+    <form id="form-deposit">
+      <div class="form-group">
+        <label for="dep-wallet">Wallet</label>
+        <select id="dep-wallet" required></select>
+      </div>
+      <div class="form-group">
+        <label for="dep-amount">Amount</label>
+        <input type="number" id="dep-amount" min="1" step="0.01" required placeholder="0.00">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Deposit</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Withdraw -->
+<div class="modal-overlay" id="modal-withdraw">
+  <div class="modal">
+    <div class="modal-head"><h3>Withdraw money</h3><button class="modal-close" onclick="closeModal('modal-withdraw')">✕</button></div>
+    <div id="alert-withdraw"></div>
+    <form id="form-withdraw">
+      <div class="form-group">
+        <label for="wd-wallet">Wallet</label>
+        <select id="wd-wallet" required></select>
+      </div>
+      <div class="form-group">
+        <label for="wd-amount">Amount</label>
+        <input type="number" id="wd-amount" min="1" step="0.01" required placeholder="0.00">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Withdraw</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Transfer -->
+<div class="modal-overlay" id="modal-transfer">
+  <div class="modal">
+    <div class="modal-head"><h3>Transfer money</h3><button class="modal-close" onclick="closeModal('modal-transfer')">✕</button></div>
+    <div id="alert-transfer"></div>
+    <form id="form-transfer">
+      <div class="form-group">
+        <label for="tr-wallet">From wallet</label>
+        <select id="tr-wallet" required></select>
+      </div>
+      <div class="form-group">
+        <label for="tr-recipient">Recipient wallet ID</label>
+        <input type="text" id="tr-recipient" required placeholder="Paste the recipient's wallet id">
+      </div>
+      <div class="form-group">
+        <label for="tr-amount">Amount</label>
+        <input type="number" id="tr-amount" min="1" step="0.01" required placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label for="tr-description">Description (optional)</label>
+        <input type="text" id="tr-description" placeholder="e.g. Rent for August">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Send transfer</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

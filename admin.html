@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Nuqta Wallet</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-mark"><span class="brand-dot"></span> Nuqta Wallet</div>
+
+    <nav>
+      <button class="nav-link active" data-view="wallets"><span class="nav-dot"></span> Wallets</button>
+      <button class="nav-link" data-view="users"><span class="nav-dot"></span> Users</button>
+      <button class="nav-link" data-view="transactions"><span class="nav-dot"></span> Transactions</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">--</div>
+        <div>
+          <div class="u-name" id="user-name">—</div>
+          <div class="u-role">Admin</div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-block btn-sm" onclick="logout()">Log out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()"><span></span></button>
+      <div>
+        <h1 id="page-title">Wallets</h1>
+        <div class="sub">System-wide oversight and controls</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Total users</div><div class="stat-value" id="stat-users">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total wallets</div><div class="stat-value" id="stat-wallets">—</div></div>
+        <div class="stat-card"><div class="stat-label">Active wallets</div><div class="stat-value" id="stat-active">—</div></div>
+        <div class="stat-card"><div class="stat-label">Frozen wallets</div><div class="stat-value" id="stat-frozen">—</div></div>
+      </div>
+
+      <!-- WALLETS VIEW -->
+      <div id="view-wallets">
+        <div class="table-card">
+          <div class="filters-bar">
+            <select id="wallet-status-filter">
+              <option value="">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="FROZEN">Frozen</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="loadWallets(1)">Apply</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Wallet ID</th><th>Owner</th><th>Currency</th><th>Balance</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="wallets-body"></tbody>
+            </table>
+          </div>
+          <div id="wallets-empty"></div>
+          <div class="pagination" id="wallets-pagination"></div>
+        </div>
+      </div>
+
+      <!-- USERS VIEW -->
+      <div id="view-users" style="display:none;">
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr>
+              </thead>
+              <tbody id="users-body"></tbody>
+            </table>
+          </div>
+          <div id="users-empty"></div>
+          <div class="pagination" id="users-pagination"></div>
+        </div>
+      </div>
+
+      <!-- TRANSACTIONS VIEW -->
+      <div id="view-transactions" style="display:none;">
+        <div class="table-card">
+          <div class="filters-bar">
+            <select id="admin-tx-type">
+              <option value="">All types</option>
+              <option value="DEPOSIT">Deposit</option>
+              <option value="WITHDRAWAL">Withdrawal</option>
+              <option value="TRANSFER">Transfer</option>
+            </select>
+            <select id="admin-tx-status">
+              <option value="">All statuses</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="FAILED">Failed</option>
+              <option value="PENDING">Pending</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="loadAdminTransactions(1)">Apply</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Reference</th><th>Type</th><th>Amount</th><th>Status</th><th>Description</th><th>Date</th></tr>
+              </thead>
+              <tbody id="admin-tx-body"></tbody>
+            </table>
+          </div>
+          <div id="admin-tx-empty"></div>
+          <div class="pagination" id="admin-tx-pagination"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Adjust balance -->
+<div class="modal-overlay" id="modal-adjust">
+  <div class="modal">
+    <div class="modal-head"><h3>Adjust wallet balance</h3><button class="modal-close" onclick="closeModal('modal-adjust')">✕</button></div>
+    <div id="alert-adjust"></div>
+    <form id="form-adjust">
+      <input type="hidden" id="adj-wallet-id">
+      <div class="form-group">
+        <label for="adj-amount">Amount</label>
+        <input type="number" id="adj-amount" step="0.01" required placeholder="e.g. 500 or -500">
+        <div class="help-text">Positive credits the wallet, negative debits it.</div>
+      </div>
+      <div class="form-group">
+        <label for="adj-reason">Reason</label>
+        <input type="text" id="adj-reason" required placeholder="e.g. Manual correction after investigation">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Apply adjustment</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

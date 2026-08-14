@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Wallet — Sign in</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="auth-shell">
+
+  <!-- Left brand panel (hidden on mobile) -->
+  <div class="auth-brand">
+    <div class="brand-mark"><span class="brand-dot"></span> Nuqta Wallet</div>
+
+    <div class="brand-copy">
+      <h1>Move money with confidence, everywhere you go.</h1>
+      <p>Create wallets in multiple currencies, send money instantly, and keep a
+        full, auditable record of every transaction — built on a layered,
+        rule-driven architecture.</p>
+    </div>
+
+    <div class="wallet-mock">
+      <div class="wm-top"><span>Nuqta Wallet</span><span>PKR</span></div>
+      <div class="wm-balance">Rs 24,500.00</div>
+      <div class="wm-bottom">
+        <span class="wm-number">•••• •••• 4A21</span>
+        <span>Active</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-panel">
+    <div class="auth-card">
+      <div class="mobile-brand"><span class="brand-dot"></span> Nuqta Wallet</div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Log in</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Create account</button>
+      </div>
+
+      <div id="alert-box"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form">
+        <h2>Welcome back</h2>
+        <p class="sub">Log in to manage your wallets and transfers.</p>
+
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="login-btn">Log in</button>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signup-form" style="display:none;">
+        <h2>Create your account</h2>
+        <p class="sub">It only takes a minute to get started.</p>
+
+        <div class="form-group">
+          <label for="signup-name">Full name</label>
+          <input type="text" id="signup-name" required placeholder="Kashaf Hameed">
+        </div>
+        <div class="form-group">
+          <label for="signup-email">Email</label>
+          <input type="email" id="signup-email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" required minlength="6" placeholder="At least 6 characters">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="signup-btn">Create account</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/api.js"></script>
+<script>
+  // Redirect if already logged in
+  if (Auth.isLoggedIn()) {
+    const user = Auth.getUser();
+    window.location.href = user && user.role === 'ADMIN' ? 'admin.html' : 'dashboard.html';
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+    document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
+    document.getElementById('alert-box').innerHTML = '';
+  }
+
+  function showAlert(message) {
+    document.getElementById('alert-box').innerHTML =
+      `<div class="alert alert-danger">${message}</div>`;
+  }
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('login-btn');
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> Logging in...';
+    document.getElementById('alert-box').innerHTML = '';
+
+    try {
+      const res = await Api.login({ email, password });
+      Auth.setSession(res.data.token, res.data.user);
+      window.location.href = res.data.user.role === 'ADMIN' ? 'admin.html' : 'dashboard.html';
+    } catch (err) {
+      showAlert(err.message);
+      btn.disabled = false;
+      btn.textContent = 'Log in';
+    }
+  });
+
+  document.getElementById('signup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('signup-btn');
+    const name = document.getElementById('signup-name').value.trim();
+    const email = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> Creating account...';
+    document.getElementById('alert-box').innerHTML = '';
+
+    try {
+      await Api.signup({ name, email, password });
+      toast('Account created! Please log in.');
+      switchTab('login');
+      document.getElementById('login-email').value = email;
+    } catch (err) {
+      showAlert(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create account';
+    }
+  });
+</script>
+</body>
+</html>
