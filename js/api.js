@@ -1,6 +1,6 @@
 // ==== Configuration ====
 // Change this if your backend runs on a different port/host.
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://192.168.1.27:5000/api';
 
 // ==== Token / user storage ====
 const Auth = {
